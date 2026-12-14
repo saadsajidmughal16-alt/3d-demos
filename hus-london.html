@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HUS London — 3D scroll concept</title>
+<style>
+:root{--pri:#1f4f4a;--acc:#bfe3d0;--bg:#0a1210;--ink:#f6f3ee;--mut:#d0c9c1;}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"DejaVu Sans",sans-serif;overflow-x:hidden}
+canvas#gl{position:fixed;inset:0;z-index:1}
+main{position:relative;z-index:2}
+section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:14vh 8vw;max-width:940px}
+.k{letter-spacing:.3em;text-transform:uppercase;font-size:.7rem;color:var(--acc);margin-bottom:1.1rem}
+h1{font-size:clamp(2.3rem,7vw,4.8rem);line-height:1.03;font-weight:800;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--acc)}
+p{margin-top:1.5rem;font-size:clamp(1rem,2vw,1.2rem);color:var(--mut);max-width:54ch}
+.dish{margin-top:1.8rem;display:inline-flex;gap:.6rem;padding:.8rem 1.2rem;border:1px solid rgba(255,255,255,.18);
+border-radius:999px;background:rgba(255,255,255,.06);font-size:.92rem}
+.dish b{color:var(--acc)}
+.cta{margin-top:2.4rem;display:flex;gap:.8rem;flex-wrap:wrap}
+.btn{padding:.95rem 1.8rem;border-radius:999px;font-weight:600;font-size:.95rem;text-decoration:none;display:inline-block}
+.btn.s{background:var(--acc);color:#141210}
+.btn.g{border:1px solid rgba(255,255,255,.3);color:var(--ink)}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-top:2.8rem}
+.card{padding:1.4rem;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.card h3{font-size:1rem;margin-bottom:.4rem}.card span{font-size:.85rem;color:var(--mut)}
+.card .p{float:right;color:var(--acc);font-weight:600}
+footer{position:relative;z-index:2;padding:8vh 8vw 12vh;color:var(--mut);font-size:.82rem}
+.scrim{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(100deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.82) 42%,rgba(0,0,0,.35) 78%,rgba(0,0,0,.15) 100%)}
+</style></head><body>
+<canvas id="gl"></canvas><div class="scrim"></div><main>
+<section><div class="k">London &middot; Nordic Modern Dining & Bar</div>
+<h1>HUS London</h1>
+<p>Scroll and the room moves with you — a Nordic timber room with pale birch, hanging herbs and soft light through frosted glass, lit and rendered so the plate is the hero before a guest reads a word.</p>
+<div class="dish">Signature &middot; <b>Smoked Arctic Char</b></div>
+<div class="cta"><a class="btn s" href="#menu">Explore the menu</a><a class="btn g" href="https://huslondon.co.uk">Book a table</a></div></section>
+<section id="menu"><div class="k">The menu</div><h1 style="font-size:clamp(1.8rem,4vw,3rem)">Built around <em>what is in season</em></h1>
+<div class="menu">
+<div class="card"><span class="p">12</span><h3>Chef&rsquo;s opening</h3><span>A small plate to start the scroll</span></div>
+<div class="card"><span class="p">19</span><h3>Smoked Arctic Char</h3><span>The signature dish, rendered in 3D</span></div>
+<div class="card"><span class="p">9</span><h3>Garden sides</h3><span>Whatever came in that morning</span></div>
+<div class="card"><span class="p">8</span><h3>Pudding</h3><span>Simple, warm, unhurried</span></div></div></section>
+<section id="book"><div class="k">Reserve</div><h1>A table at <em>HUS London</em></h1>
+<p>Booking, hours and directions sit one scroll away.</p>
+<div class="cta"><a class="btn s" href="https://huslondon.co.uk">Book on the live site</a><a class="btn g" href="tel:+442030934160">Call +44 20 3093 4160</a></div></section>
+</main><footer>3D scroll concept prepared for HUS London, London. Not the live site.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var canvas=document.getElementById('gl');
+if(!window.THREE){document.body.style.background='linear-gradient(160deg,'+getComputedStyle(document.documentElement).getPropertyValue('--bg')+',#000)';return;}
+var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+var scene=new THREE.Scene();
+scene.fog=new THREE.Fog(659984,7,26);
+var camera=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,.1,100);
+camera.position.set(0,0,6.4);
+scene.add(new THREE.AmbientLight(15920614,.5));
+var key=new THREE.PointLight(12575696,2.4,40);key.position.set(4,5,5);scene.add(key);
+var rim=new THREE.PointLight(2051914,1.9,40);rim.position.set(-5,-2,3.5);scene.add(rim);
+var grp=new THREE.Group();scene.add(grp);
+var plate=new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.55,.16,64),
+  new THREE.MeshStandardMaterial({color:15920614,roughness:.35,metalness:.15}));
+plate.rotation.x=Math.PI/2.15;grp.add(plate);
+var food=new THREE.Mesh(new THREE.SphereGeometry(.72,48,48),
+  new THREE.MeshStandardMaterial({color:2051914,roughness:.55,metalness:.1,flatShading:true}));
+food.scale.set(1.1,.5,1.1);food.position.set(0,.24,.22);grp.add(food);
+var g2=new THREE.Mesh(new THREE.TorusKnotGeometry(.2,.06,90,14),
+  new THREE.MeshStandardMaterial({color:12575696,roughness:.3,metalness:.7}));
+g2.position.set(.58,.48,.44);grp.add(g2);
+var N=420,pos=new Float32Array(N*3);
+for(var i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*22;pos[i*3+1]=(Math.random()-.5)*22;pos[i*3+2]=(Math.random()-.5)*16-3;}
+var pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+var pts=new THREE.Points(pg,new THREE.PointsMaterial({color:12575696,size:.055,transparent:true,opacity:.75,depthWrite:false}));
+scene.add(pts);
+var tgt={rot:0,camX:0,camY:0,tilt:0},cur={rot:0,camX:0,camY:0,tilt:0};
+function onScroll(){
+  var max=Math.max(1,document.body.scrollHeight-innerHeight),p=scrollY/max;
+  tgt.rot=p*Math.PI*3.2;tgt.camX=Math.sin(p*Math.PI*2)*2.6;tgt.camY=p*3.4-1.2;tgt.tilt=p*.9;
+}
+addEventListener('scroll',onScroll,{passive:true});
+var m={x:0,y:0};
+addEventListener('pointermove',function(e){m.x=(e.clientX/innerWidth-.5);m.y=(e.clientY/innerHeight-.5);});
+function frame(t){
+  for(var k in tgt){cur[k]+=(tgt[k]-cur[k])*.055;}
+  grp.position.x=1.55+Math.sin(t*.0004)*.15;grp.rotation.y=cur.rot+m.x*.35;grp.rotation.x=-.18+cur.tilt+m.y*.2;
+  grp.position.y=Math.sin(t*.0009)*.2-cur.camY*.12;
+  camera.position.x=cur.camX*.6;
+  pts.rotation.y=t*.00006+cur.rot*.16;pts.rotation.x=cur.tilt*.3;
+  renderer.render(scene,camera);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+})();
+</script></body></html>
